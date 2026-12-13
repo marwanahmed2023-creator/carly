@@ -209,10 +209,11 @@ class MainActivity : Activity() {
         }
         found.clear()
         scanner = adapter.bluetoothLeScanner
-        val filters = listOf(ScanFilter.Builder().build())
-        val settings = ScanSettings.Builder().setScanMode(ScanSettings.SCAN_MODE_LOW_LATENCY).build()
+        val settings = ScanSettings.Builder()
+            .setScanMode(ScanSettings.SCAN_MODE_LOW_LATENCY)
+            .build()
         scanCallback = object : ScanCallback() {
-            override fun onScanResult(callbackType: Int, result: ScanResult) {
+            private fun remember(result: ScanResult) {
                 val d = result.device
                 val key = d.address
                 if (!found.containsKey(key)) {
@@ -220,11 +221,24 @@ class MainActivity : Activity() {
                     runOnUiThread { deviceLabel.text = "Searching…  ${found.size} devices found" }
                 }
             }
-            override fun onScanFailed(errorCode: Int) { runOnUiThread { toast("BLE scan failed: $errorCode") } }
+            override fun onScanResult(callbackType: Int, result: ScanResult) {
+                remember(result)
+            }
+            override fun onBatchScanResults(results: MutableList<ScanResult>) {
+                results.forEach { remember(it) }
+            }
+            override fun onScanFailed(errorCode: Int) {
+                runOnUiThread { toast("BLE scan failed: $errorCode") }
+            }
         }
         try {
-            scanner?.startScan(filters, settings, scanCallback)
-            handler.postDelayed({ stopScan(); showDevices() }, 7000)
+            val activeScanner = scanner
+            if (activeScanner == null) {
+                toast("This phone does not provide a BLE scanner.")
+                return
+            }
+            activeScanner.startScan(null, settings, scanCallback)
+            handler.postDelayed({ stopScan(); showDevices() }, 15000)
             deviceLabel.text = "Scanning for BLE devices…"
         } catch (e: SecurityException) { toast("Bluetooth permission is needed.") }
     }

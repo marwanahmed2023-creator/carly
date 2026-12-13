@@ -182,6 +182,31 @@ main>section:nth-of-type(2)>.hint{margin-top:3px}
   .speed-controls input { flex:1; min-width:0; width:auto; order:0; }
   .speed-note { display:none; }
 }
+
+/* Proportional phone landscape sizing: use the available controller area */
+@media (orientation: landscape) and (max-width: 950px) {
+  :root { --control-size: clamp(48px, min(17vh, 12vw), 88px); }
+  main { grid-template-columns:minmax(0,1fr) minmax(170px,.36fr); grid-template-rows:38px auto minmax(0,1fr); padding:6px 10px; gap:7px; }
+  footer { display:none; }
+  main>section:nth-of-type(2), main>section:nth-of-type(3) { min-height:0; }
+  .controller { width:100%; height:100%; min-height:0; grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-content:stretch; align-items:center; justify-items:center; gap:clamp(8px,2vw,24px); }
+  .control-side { width:100%; justify-content:center; }
+  .dpad { grid-template-columns:repeat(3,var(--control-size)); grid-template-rows:repeat(3,var(--control-size)); gap:clamp(4px,.9vh,8px); }
+  .actions { grid-template-columns:repeat(2,calc(var(--control-size)*.78)); grid-template-rows:repeat(2,calc(var(--control-size)*.78)); gap:clamp(5px,1vh,9px); }
+  .pad { font-size:clamp(17px,4vh,25px); border-radius:clamp(10px,2vh,16px); }
+  .action { font-size:clamp(16px,3.5vh,23px); }
+  .control-label { font-size:clamp(8px,2vh,11px); margin-bottom:5px; }
+  .hint { font-size:clamp(8px,1.8vh,10px); line-height:1.3; }
+  .stop-wrap { margin-top:clamp(5px,1.5vh,12px); }
+  .stop { width:min(280px,75%); padding:clamp(8px,2vh,13px); font-size:clamp(9px,2vh,12px); }
+  main>section:nth-of-type(3) { justify-content:center; }
+  .speed-head { margin-bottom:clamp(10px,3vh,22px); }
+  .speed-value { font-size:clamp(19px,5vh,27px); }
+  .speed-btn { width:clamp(32px,7vw,46px); height:clamp(32px,8vh,44px); }
+  .speed-controls { gap:clamp(6px,1vw,12px); }
+  .speed-note { font-size:clamp(8px,1.8vh,10px); }
+}
+
 </style>
 </head>
 <body>

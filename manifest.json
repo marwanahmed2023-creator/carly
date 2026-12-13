@@ -1,0 +1,10 @@
+{
+  "name": "Carly Robot Controller",
+  "short_name": "Carly",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#080d18",
+  "theme_color": "#080d18",
+  "description": "Wireless BLE robot controller",
+  "icons": []
+}

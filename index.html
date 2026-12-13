@@ -207,6 +207,81 @@ main>section:nth-of-type(2)>.hint{margin-top:3px}
   .speed-note { font-size:clamp(8px,1.8vh,10px); }
 }
 
+
+/* NEXUS-style landscape gamepad: left D-pad, centre stop, right action pad */
+@media (orientation:landscape) {
+  html,body { width:100%;height:100%;overflow:hidden; }
+  body { min-height:0; }
+  main {
+    width:100vw;max-width:none;height:100svh;min-height:0;margin:0;
+    padding:5px 10px;
+    grid-template-columns:minmax(0,1fr) minmax(155px,.34fr);
+    grid-template-rows:38px auto minmax(0,1fr);
+    gap:6px;overflow:hidden;
+  }
+  header { grid-column:1/-1;grid-row:1;min-height:0;margin:0; }
+  main>section:nth-of-type(1) { grid-column:1/-1;grid-row:2;margin:0;padding:6px 10px; }
+  main>section:nth-of-type(2) { grid-column:1;grid-row:3;margin:0;min-height:0;padding:7px 10px;display:flex;flex-direction:column; }
+  main>section:nth-of-type(3) { grid-column:2;grid-row:3;margin:0;min-height:0;padding:10px;display:flex;flex-direction:column;justify-content:center; }
+  footer { display:none; }
+  .logo { width:30px;height:30px; }
+  .brand h1 { font-size:16px; }
+  .eyebrow { font-size:7px; }
+  .connect { padding:7px 10px; }
+  main>section:nth-of-type(1) .section-head { margin:0 0 3px; }
+  .section-head { margin-bottom:5px; }
+  .device-name { font-size:11px; }
+  .device-sub { font-size:8px;margin-top:0; }
+  .disconnect { padding:5px 8px; }
+  .controller {
+    flex:1;min-height:0;width:100%;padding:0;
+    display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+    align-items:center;justify-items:center;gap:clamp(6px,2vw,22px);
+  }
+  .control-side { min-width:0;gap:3px; }
+  .control-label { font-size:clamp(8px,1.4vw,11px);margin:0 0 3px; }
+  .dpad {
+    width:clamp(130px,24vw,190px);height:clamp(130px,24vw,190px);
+    display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:3px;
+  }
+  .actions {
+    width:clamp(130px,24vw,190px);height:clamp(120px,22vw,180px);
+    display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:clamp(5px,1vw,8px);
+  }
+  .pad { min-width:0;min-height:0;border-radius:12px;font-size:clamp(18px,3.5vh,27px); }
+  .action { min-width:0;min-height:0;font-size:clamp(25px,4.5vh,40px); }
+  .hint { font-size:clamp(7px,1.4vh,9px);line-height:1.2;margin-top:3px; }
+  .center-panel {
+    pointer-events:none;min-width:0;height:100%;display:flex;
+    flex-direction:column;justify-content:center;align-items:center;gap:clamp(8px,2vh,18px);
+  }
+  .center-logo { display:flex;justify-content:center;align-items:center; }
+  .hex-logo {
+    width:clamp(48px,7vw,68px);height:clamp(48px,7vw,68px);
+    display:flex;justify-content:center;align-items:center;
+    color:#fbbf24;border:1px solid #fbbf2444;background:#fbbf2414;
+    clip-path:polygon(50% 0%,95% 25%,95% 75%,50% 100%,5% 75%,5% 25%);
+    font-size:clamp(17px,2.8vw,25px);font-weight:900;
+  }
+  .stop-wrap { pointer-events:auto;margin:0;width:clamp(92px,13vw,145px); }
+  .stop { width:100%;padding:clamp(8px,2vh,13px) 5px;font-size:clamp(8px,1.4vh,11px);letter-spacing:.1em; }
+  .stop-hint { display:none; }
+  main>section:nth-of-type(2)>.section-head h2 { font-size:9px; }
+  .speed-head { margin-bottom:clamp(10px,3vh,22px); }
+  .speed-value { font-size:clamp(19px,5vh,27px); }
+  .speed-controls { gap:clamp(6px,1vw,12px); }
+  .speed-btn { width:clamp(32px,5vw,46px);height:clamp(32px,8vh,44px); }
+  .speed-note { font-size:clamp(8px,1.8vh,10px); }
+}
+@media (max-width:700px) and (orientation:portrait) {
+  .controller { display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px; }
+  .center-panel { grid-column:1/-1;display:flex;flex-direction:row;justify-content:center;align-items:center;gap:8px; }
+  .center-logo { display:none; }
+  .stop-wrap { width:min(210px,65%);margin:3px 0 0; }
+  .stop { width:100%;padding:7px 5px;font-size:9px; }
+  .stop-hint { display:block; }
+}
+
 </style>
 </head>
 <body>
@@ -228,9 +303,9 @@ main>section:nth-of-type(2)>.hint{margin-top:3px}
    <button class="action" data-command="F" aria-label="Forward">△</button><button class="action" data-command="R" aria-label="Right">○</button>
    <button class="action" data-command="L" aria-label="Left">□</button><button class="action" data-command="B" aria-label="Backward">×</button>
   </div><div class="hint">△ forward · × reverse<br>□ left · ○ right</div></div>
+  <div class="center-panel"><div class="center-logo"><div class="hex-logo">C</div></div><div class="stop-wrap"><button class="stop" id="stopBtn">■ &nbsp; STOP</button></div></div>
  </div>
- <div class="stop-wrap"><button class="stop" id="stopBtn">■ &nbsp; EMERGENCY STOP</button></div>
- <div class="hint">STOP sends reverse briefly, then cuts motor power.</div>
+ <div class="hint stop-hint">STOP sends reverse briefly, then cuts motor power.</div>
 </section>
 <section class="panel">
  <div class="speed-head"><div class="section-head" style="margin:0"><h2>DRIVE POWER</h2></div><div class="speed-value"><span id="speedNumber">180</span><small> / 255</small></div></div>

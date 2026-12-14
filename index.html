@@ -22,7 +22,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;ma
 .stop-wrap{display:flex;justify-content:center;margin-top:18px}.stop{width:min(240px,75%);border:1px solid #87384c;border-radius:13px;padding:14px;background:linear-gradient(145deg,#541e31,#301725);color:#ffb6c2;font-weight:900;letter-spacing:.22em;font-size:12px;box-shadow:0 7px 22px #0005;touch-action:manipulation}.stop:active{transform:scale(.98);background:#7c2942}
 .speed-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.speed-value{font-size:20px;font-weight:850;color:var(--cyan);font-variant-numeric:tabular-nums}.speed-value small{font-size:10px;color:var(--muted);font-weight:600}.speed-controls{display:flex;align-items:center;gap:12px}.speed-btn{width:42px;height:38px;border:1px solid #34506b;border-radius:10px;background:#17263a;color:var(--white);font-size:20px;font-weight:700}.speed-controls input{flex:1;accent-color:var(--cyan);min-width:0}.speed-note{font-size:10px;color:var(--muted);margin-top:10px}
 footer{text-align:center;color:#52657e;font-size:9px;letter-spacing:.2em;margin-top:22px}
-button{font:inherit;cursor:pointer}button:disabled{opacity:.42;cursor:not-allowed}
+button{font:inherit;cursor:pointer;-webkit-user-select:none;user-select:none;touch-action:manipulation} input{ -webkit-user-select:none;user-select:none }button:disabled{opacity:.42;cursor:not-allowed}
 @media(max-width:700px){main{display:block;padding-left:12px;padding-right:12px}header{margin-bottom:16px}.panel{padding:14px}.controller{gap:8px}.dpad{grid-template-columns:repeat(3,clamp(54px,16vw,72px));grid-template-rows:repeat(3,clamp(54px,16vw,72px));gap:6px}.actions{grid-template-columns:repeat(2,clamp(54px,16vw,72px));grid-template-rows:repeat(2,clamp(54px,16vw,72px));gap:9px}}
 @media(max-width:420px){.controller{gap:2px}.control-label{font-size:9px}.hint{font-size:9px}.pad{border-radius:12px}}
 
@@ -309,7 +309,7 @@ main>section:nth-of-type(2)>.hint{margin-top:3px}
 </section>
 <section class="panel">
  <div class="speed-head"><div class="section-head" style="margin:0"><h2>DRIVE POWER</h2></div><div class="speed-value"><span id="speedNumber">180</span><small> / 255</small></div></div>
- <div class="speed-controls"><button class="speed-btn" id="minusBtn" aria-label="Decrease speed">−</button><input id="speedSlider" type="range" min="0" max="255" step="15" value="180" aria-label="Speed"><button class="speed-btn" id="plusBtn" aria-label="Increase speed">+</button></div>
+ <div class="speed-controls"><button class="speed-btn" id="minusBtn" aria-label="Decrease speed">−</button><input id="speedSlider" type="range" min="0" max="255" step="15" value="0" aria-label="Speed"><button class="speed-btn" id="plusBtn" aria-label="Increase speed">+</button></div>
  <div class="speed-note">Speed adjusts in 15-point steps using the car's existing + / − BLE commands.</div>
 </section>
 <footer>CARLY CONTROL INTERFACE · BLE UART</footer>
@@ -319,7 +319,7 @@ main>section:nth-of-type(2)>.hint{margin-top:3px}
  const SERVICE='0000ffe0-0000-1000-8000-00805f9b34fb';
  const CHARACTERISTIC='0000ffe1-0000-1000-8000-00805f9b34fb';
  const $=id=>document.getElementById(id);
- let device=null, characteristic=null, speed=180, activePointer=null, stopping=false, stopTimer=null;
+ let device=null, characteristic=null, speed=0, activePointer=null, stopping=false, stopTimer=null;
  const enc=new TextEncoder();
  function status(connected){$('statusDot').classList.toggle('on',connected);$('statusText').textContent=connected?'CONNECTED':'NOT CONNECTED';$('connectBtn').textContent=connected?'CONNECTED':'CONNECT BLE';$('disconnectBtn').disabled=!connected;document.querySelectorAll('[data-command],#stopBtn,#speedSlider,#plusBtn,#minusBtn').forEach(el=>el.disabled=!connected);}
  async function send(command){
@@ -347,8 +347,8 @@ main>section:nth-of-type(2)>.hint{margin-top:3px}
  function onDisconnected(){characteristic=null;activePointer=null;stopping=false;clearTimeout(stopTimer);document.querySelectorAll('.active').forEach(x=>x.classList.remove('active'));status(false);$('deviceSub').textContent='Connection lost';}
  async function disconnect(){if(characteristic)await send('S');if(device?.gatt.connected)device.gatt.disconnect();onDisconnected();}
  function beginMove(el,command,event){
-  if(!characteristic||stopping)return;
   event.preventDefault();
+  if(!characteristic||stopping)return;
   if(activePointer!==null&&activePointer!==event.pointerId)return;
   activePointer=event.pointerId;
   document.querySelectorAll('.active').forEach(x=>x.classList.remove('active'));

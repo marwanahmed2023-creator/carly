@@ -341,12 +341,6 @@ main>section:nth-of-type(2)>.hint{margin-top:3px}
    characteristic=await service.getCharacteristic(CHARACTERISTIC);
    status(true);$('deviceSub').textContent='HM-10 / compatible BLE UART ready';
    await send('S');
-   // Synchronize the motor driver's speed after every BLE connection.
-   // Seventeen '-' commands guarantee zero from any starting value (0–255).
-   // Seventeen '+' commands then bring it to 255. Keep the car stopped throughout.
-   const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
-   for(let i=0;i<17;i++){if(!await send('-'))throw new Error('Speed reset failed');await pause(45);}
-   for(let i=0;i<17;i++){if(!await send('+'))throw new Error('Speed restore failed');await pause(45);}
    speed=255;setSpeedDisplay();
   }catch(e){console.error(e);$('deviceSub').textContent=e.message||'Connection failed';if(device&&!device.gatt.connected)characteristic=null;status(false);}
   finally{$('connectBtn').disabled=false;}

@@ -308,8 +308,8 @@ main>section:nth-of-type(2)>.hint{margin-top:3px}
  <div class="hint stop-hint">STOP sends reverse briefly, then cuts motor power.</div>
 </section>
 <section class="panel">
- <div class="speed-head"><div class="section-head" style="margin:0"><h2>DRIVE POWER</h2></div><div class="speed-value"><span id="speedNumber">180</span><small> / 255</small></div></div>
- <div class="speed-controls"><button class="speed-btn" id="minusBtn" aria-label="Decrease speed">−</button><input id="speedSlider" type="range" min="0" max="255" step="15" value="0" aria-label="Speed"><button class="speed-btn" id="plusBtn" aria-label="Increase speed">+</button></div>
+ <div class="speed-head"><div class="section-head" style="margin:0"><h2>DRIVE POWER</h2></div><div class="speed-value"><span id="speedNumber">255</span><small> / 255</small></div></div>
+ <div class="speed-controls"><button class="speed-btn" id="minusBtn" aria-label="Decrease speed">−</button><input id="speedSlider" type="range" min="0" max="255" step="15" value="255" aria-label="Speed"><button class="speed-btn" id="plusBtn" aria-label="Increase speed">+</button></div>
  <div class="speed-note">Speed adjusts in 15-point steps using the car's existing + / − BLE commands.</div>
 </section>
 <footer>CARLY CONTROL INTERFACE · BLE UART</footer>
@@ -319,7 +319,7 @@ main>section:nth-of-type(2)>.hint{margin-top:3px}
  const SERVICE='0000ffe0-0000-1000-8000-00805f9b34fb';
  const CHARACTERISTIC='0000ffe1-0000-1000-8000-00805f9b34fb';
  const $=id=>document.getElementById(id);
- let device=null, characteristic=null, speed=0, activePointer=null, stopping=false, stopTimer=null;
+ let device=null, characteristic=null, speed=255, activePointer=null, stopping=false, stopTimer=null;
  const enc=new TextEncoder();
  function status(connected){$('statusDot').classList.toggle('on',connected);$('statusText').textContent=connected?'CONNECTED':'NOT CONNECTED';$('connectBtn').textContent=connected?'CONNECTED':'CONNECT BLE';$('disconnectBtn').disabled=!connected;document.querySelectorAll('[data-command],#stopBtn,#speedSlider,#plusBtn,#minusBtn').forEach(el=>el.disabled=!connected);}
  async function send(command){
@@ -341,6 +341,13 @@ main>section:nth-of-type(2)>.hint{margin-top:3px}
    characteristic=await service.getCharacteristic(CHARACTERISTIC);
    status(true);$('deviceSub').textContent='HM-10 / compatible BLE UART ready';
    await send('S');
+   // Synchronize the motor driver's speed after every BLE connection.
+   // Twelve '-' commands guarantee zero from any starting value (0–255).
+   // Seventeen '+' commands then bring it to 255. Keep the car stopped throughout.
+   const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+   for(let i=0;i<12;i++){if(!await send('-'))throw new Error('Speed reset failed');await pause(45);}
+   for(let i=0;i<17;i++){if(!await send('+'))throw new Error('Speed restore failed');await pause(45);}
+   speed=255;setSpeedDisplay();
   }catch(e){console.error(e);$('deviceSub').textContent=e.message||'Connection failed';if(device&&!device.gatt.connected)characteristic=null;status(false);}
   finally{$('connectBtn').disabled=false;}
  }

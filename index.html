@@ -324,7 +324,7 @@ main>section:nth-of-type(2)>.hint{margin-top:3px}
  function status(connected){$('statusDot').classList.toggle('on',connected);$('statusText').textContent=connected?'CONNECTED':'NOT CONNECTED';$('connectBtn').textContent=connected?'CONNECTED':'CONNECT BLE';$('disconnectBtn').disabled=!connected;document.querySelectorAll('[data-command],#stopBtn,#speedSlider,#plusBtn,#minusBtn').forEach(el=>el.disabled=!connected);}
  async function send(command){
   if(!characteristic)return false;
-  try{const data=enc.encode(command);if(characteristic.writeValueWithoutResponse)await characteristic.writeValueWithoutResponse(data);else await characteristic.writeValue(data);return true;}
+  try{const data=enc.encode(command);const p=characteristic.properties;if(p.writeWithoutResponse)await characteristic.writeValueWithoutResponse(data);else if(p.write)await characteristic.writeValue(data);else throw new Error('HM-10 characteristic does not support writing');return true;}
   catch(e){console.warn('BLE write failed',e);return false;}
  }
  function setSpeedDisplay(){ $('speedNumber').textContent=speed; $('speedSlider').value=speed; }

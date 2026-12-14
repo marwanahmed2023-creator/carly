@@ -308,8 +308,8 @@ main>section:nth-of-type(2)>.hint{margin-top:3px}
  <div class="hint stop-hint">STOP sends reverse briefly, then cuts motor power.</div>
 </section>
 <section class="panel">
- <div class="speed-head"><div class="section-head" style="margin:0"><h2>DRIVE POWER</h2></div><div class="speed-value"><span id="speedNumber">255</span><small> / 255</small></div></div>
- <div class="speed-controls"><button class="speed-btn" id="minusBtn" aria-label="Decrease speed">−</button><input id="speedSlider" type="range" min="0" max="255" step="15" value="255" aria-label="Speed"><button class="speed-btn" id="plusBtn" aria-label="Increase speed">+</button></div>
+ <div class="speed-head"><div class="section-head" style="margin:0"><h2>DRIVE POWER</h2></div><div class="speed-value"><span id="speedNumber">180</span><small> / 255</small></div></div>
+ <div class="speed-controls"><button class="speed-btn" id="minusBtn" aria-label="Decrease speed">−</button><input id="speedSlider" type="range" min="0" max="255" step="15" value="180" aria-label="Speed"><button class="speed-btn" id="plusBtn" aria-label="Increase speed">+</button></div>
  <div class="speed-note">Speed adjusts in 15-point steps using the car's existing + / − BLE commands.</div>
 </section>
 <footer>CARLY CONTROL INTERFACE · BLE UART</footer>
@@ -319,13 +319,20 @@ main>section:nth-of-type(2)>.hint{margin-top:3px}
  const SERVICE='0000ffe0-0000-1000-8000-00805f9b34fb';
  const CHARACTERISTIC='0000ffe1-0000-1000-8000-00805f9b34fb';
  const $=id=>document.getElementById(id);
- let device=null, characteristic=null, speed=255, activePointer=null, stopping=false, stopTimer=null;
+ let device=null, characteristic=null, speed=180, activePointer=null, stopping=false, stopTimer=null;
  const enc=new TextEncoder();
  function status(connected){$('statusDot').classList.toggle('on',connected);$('statusText').textContent=connected?'CONNECTED':'NOT CONNECTED';$('connectBtn').textContent=connected?'CONNECTED':'CONNECT BLE';$('disconnectBtn').disabled=!connected;document.querySelectorAll('[data-command],#stopBtn,#speedSlider,#plusBtn,#minusBtn').forEach(el=>el.disabled=!connected);}
+ let writeQueue=Promise.resolve();
  async function send(command){
   if(!characteristic)return false;
-  try{const data=enc.encode(command);const p=characteristic.properties;if(p.writeWithoutResponse)await characteristic.writeValueWithoutResponse(data);else if(p.write)await characteristic.writeValue(data);else throw new Error('HM-10 characteristic does not support writing');return true;}
-  catch(e){console.warn('BLE write failed',e);return false;}
+  const target=characteristic;
+  const task=writeQueue.then(async()=>{
+   if(characteristic!==target)return false;
+   try{const data=enc.encode(command);const p=target.properties;if(p.writeWithoutResponse)await target.writeValueWithoutResponse(data);else if(p.write)await target.writeValue(data);else throw new Error('HM-10 characteristic does not support writing');return true;}
+   catch(e){console.warn('BLE write failed',e);return false;}
+  });
+  writeQueue=task.catch(()=>false);
+  return task;
  }
  function setSpeedDisplay(){ $('speedNumber').textContent=speed; $('speedSlider').value=speed; }
  async function connect(){
@@ -341,7 +348,7 @@ main>section:nth-of-type(2)>.hint{margin-top:3px}
    characteristic=await service.getCharacteristic(CHARACTERISTIC);
    status(true);$('deviceSub').textContent='HM-10 / compatible BLE UART ready';
    await send('S');
-   speed=255;setSpeedDisplay();
+   speed=180;setSpeedDisplay();
   }catch(e){console.error(e);$('deviceSub').textContent=e.message||'Connection failed';if(device&&!device.gatt.connected)characteristic=null;status(false);}
   finally{$('connectBtn').disabled=false;}
  }
@@ -375,14 +382,18 @@ main>section:nth-of-type(2)>.hint{margin-top:3px}
   clearTimeout(stopTimer);
   stopTimer=setTimeout(async()=>{await send('S');stopping=false;},1000);
  });
- async function changeSpeed(next){
-  if(!characteristic)return;
-  next=Math.max(0,Math.min(255,Math.round(next/15)*15));
-  const delta=Math.round((next-speed)/15);
-  if(!delta)return;
-  const command=delta>0?'+':'-';
-  for(let i=0;i<Math.abs(delta);i++)await send(command);
-  speed=next;setSpeedDisplay();
+ let speedQueue=Promise.resolve();
+ function changeSpeed(next){
+  speedQueue=speedQueue.then(async()=>{
+   if(!characteristic)return;
+   next=Math.max(0,Math.min(255,Math.round(next/15)*15));
+   const delta=Math.round((next-speed)/15);
+   if(!delta)return;
+   const command=delta>0?'+':'-';
+   for(let i=0;i<Math.abs(delta);i++)await send(command);
+   speed=next;setSpeedDisplay();
+  });
+  return speedQueue;
  }
  $('speedSlider').addEventListener('input',e=>changeSpeed(Number(e.target.value)));
  $('plusBtn').addEventListener('click',()=>changeSpeed(speed+15));

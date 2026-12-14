@@ -29,7 +29,7 @@ class MainActivity : Activity() {
     private val found = linkedMapOf<String, BluetoothDevice>()
     private var gatt: BluetoothGatt? = null
     private var uart: BluetoothGattCharacteristic? = null
-    private var speed = 180
+    private var speed = 0
     private var active = false
     private var stopping = false
     private lateinit var status: TextView
@@ -121,7 +121,7 @@ class MainActivity : Activity() {
             setPadding(dp(10), dp(8), dp(10), dp(8)); setBackgroundColor(panel)
         }
         speedPanel.addView(text("DRIVE POWER", 11f, muted, true))
-        speedLabel = text("180 / 255", 25f, cyan, true)
+        speedLabel = text("0 / 255", 25f, cyan, true)
         speedPanel.addView(speedLabel, LinearLayout.LayoutParams(-1, dp(48)))
         val speedButtons = LinearLayout(this).apply { gravity = Gravity.CENTER; orientation = LinearLayout.HORIZONTAL }
         val minus = button("−", 23f)
@@ -132,7 +132,7 @@ class MainActivity : Activity() {
         speedButtons.addView(plus, LinearLayout.LayoutParams(dp(42), dp(42)))
         speedPanel.addView(speedButtons)
         speedBar = SeekBar(this).apply {
-            max = 17; progress = 12
+            max = 17; progress = 0
             progressTintList = android.content.res.ColorStateList.valueOf(cyan)
             thumbTintList = android.content.res.ColorStateList.valueOf(cyan)
             setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {

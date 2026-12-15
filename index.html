@@ -282,14 +282,49 @@ main>section:nth-of-type(2)>.hint{margin-top:3px}
   .stop-hint { display:block; }
 }
 
+
+/* Minimal icon-only controller */
+* { -webkit-user-select:none !important; user-select:none !important; -webkit-touch-callout:none; }
+input,button { -webkit-user-select:none !important; user-select:none !important; }
+.brand, .eyebrow, .brand h1, .section-head h2, .status #statusText,
+.device-name, .device-sub, .control-label, .hint, .speed-value,
+.speed-note, footer { display:none !important; }
+header { justify-content:flex-end; }
+main>section:nth-of-type(1) { min-height:0; padding:5px 9px !important; }
+main>section:nth-of-type(1) .section-head { display:none; }
+.connection-row { justify-content:flex-end; min-height:0; }
+.disconnect { font-size:20px; line-height:1; padding:3px 10px; }
+.connect { min-width:42px; min-height:34px; font-size:22px; line-height:1; }
+main>section:nth-of-type(2)>.section-head { display:none; }
+.controller { display:grid !important; grid-template-columns:minmax(0,1fr) auto !important; align-items:center; justify-items:center; gap:clamp(10px,3vw,30px); }
+.controller>.control-side:first-child { display:none !important; }
+.controller>.control-side:nth-child(2) { width:100%; }
+.actions { width:clamp(150px,30vw,230px); height:clamp(140px,28vw,210px); grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr; gap:clamp(7px,1.5vw,13px); }
+.action { font-size:clamp(28px,6vh,48px); border-radius:22px; }
+.center-panel { pointer-events:none; display:flex; align-items:center; justify-content:center; }
+.center-logo { display:none !important; }
+.stop-wrap { pointer-events:auto; width:clamp(66px,11vw,112px); margin:0; }
+.stop { width:100%; aspect-ratio:1; border-radius:50%; padding:8px; font-size:clamp(22px,4vh,34px); letter-spacing:0; }
+main>section:nth-of-type(3) { justify-content:center; }
+.speed-head { display:none !important; }
+.speed-controls { width:100%; justify-content:center; }
+.speed-btn { font-size:24px; }
+.speed-controls input { flex:1; min-width:40px; }
+@media (max-width:700px) and (orientation:portrait) {
+  main { grid-template-rows:34px auto minmax(0,1fr) auto !important; }
+  .controller { grid-template-columns:minmax(0,1fr) auto !important; }
+  .actions { width:clamp(145px,48vw,210px); height:clamp(135px,45vw,200px); }
+  .stop-wrap { width:clamp(58px,17vw,90px); }
+}
+
 </style>
 </head>
 <body>
 <main>
-<header><div class="brand"><div class="logo">✣</div><div><div class="eyebrow">WIRELESS CONTROL SYSTEM</div><h1>CARLY</h1></div></div><button class="connect" id="connectBtn">CONNECT BLE</button></header>
+<header><div class="brand"><div class="logo">✣</div><div><div class="eyebrow">WIRELESS CONTROL SYSTEM</div><h1>CARLY</h1></div></div><button class="connect" id="connectBtn" aria-label="Connect">ᛒ</button></header>
 <section class="panel">
  <div class="section-head"><h2>DEVICE LINK</h2><div class="status"><span class="dot" id="statusDot"></span><span id="statusText">NOT CONNECTED</span></div></div>
- <div class="connection-row"><div><div class="device-name" id="deviceName">No robot selected</div><div class="device-sub" id="deviceSub">Connect to your HM-10 BLE module</div></div><button class="disconnect" id="disconnectBtn" disabled>DISCONNECT</button></div>
+ <div class="connection-row"><div><div class="device-name" id="deviceName">No robot selected</div><div class="device-sub" id="deviceSub">Connect to your HM-10 BLE module</div></div><button class="disconnect" id="disconnectBtn" aria-label="Disconnect" disabled>×</button></div>
 </section>
 <section class="panel">
  <div class="section-head"><h2>MANUAL CONTROL</h2><div class="status">HOLD TO MOVE</div></div>
@@ -303,12 +338,12 @@ main>section:nth-of-type(2)>.hint{margin-top:3px}
    <button class="action" data-command="F" aria-label="Forward">△</button><button class="action" data-command="R" aria-label="Right">○</button>
    <button class="action" data-command="L" aria-label="Left">□</button><button class="action" data-command="B" aria-label="Backward">×</button>
   </div><div class="hint">△ forward · × reverse<br>□ left · ○ right</div></div>
-  <div class="center-panel"><div class="center-logo"><div class="hex-logo">C</div></div><div class="stop-wrap"><button class="stop" id="stopBtn">■ &nbsp; STOP</button></div></div>
+  <div class="center-panel"><div class="center-logo"><div class="hex-logo">C</div></div><div class="stop-wrap"><button class="stop" id="stopBtn" aria-label="Stop">■</button></div></div>
  </div>
  <div class="hint stop-hint">STOP sends reverse briefly, then cuts motor power.</div>
 </section>
 <section class="panel">
- <div class="speed-head"><div class="section-head" style="margin:0"><h2>DRIVE POWER</h2></div><div class="speed-value"><span id="speedNumber">180</span><small> / 255</small></div></div>
+ <div class="speed-head"><div class="speed-value"><span id="speedNumber">180</span><small> / 255</small></div></div>
  <div class="speed-controls"><button class="speed-btn" id="minusBtn" aria-label="Decrease speed">−</button><input id="speedSlider" type="range" min="0" max="255" step="15" value="180" aria-label="Speed"><button class="speed-btn" id="plusBtn" aria-label="Increase speed">+</button></div>
  <div class="speed-note">Speed adjusts in 15-point steps using the car's existing + / − BLE commands.</div>
 </section>

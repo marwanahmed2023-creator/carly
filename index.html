@@ -317,6 +317,26 @@ main>section:nth-of-type(3) { justify-content:center; }
   .stop-wrap { width:clamp(58px,17vw,90px); }
 }
 
+
+/* Restore the arrow D-pad and remove the auxiliary shape buttons */
+@media (orientation:landscape), (orientation:portrait) {
+  .controller { display:grid !important; grid-template-columns:minmax(0,1fr) auto !important; align-items:center; justify-items:center; gap:clamp(8px,3vw,28px); }
+  .controller>.control-side:first-child { display:flex !important; width:100%; }
+  .controller>.control-side:nth-child(2) { display:none !important; }
+  .dpad { width:clamp(145px,24vw,190px); height:clamp(145px,24vw,190px); grid-template-columns:repeat(3,1fr); grid-template-rows:repeat(3,1fr); gap:4px; }
+  .center-pad { border-color:#3d7890; background:linear-gradient(145deg,#174056,#10283a); color:#39e6ef; font-size:clamp(13px,2.5vh,19px); }
+  .center-panel { pointer-events:auto !important; display:flex !important; align-items:center; justify-content:center; }
+  .center-logo { display:none !important; }
+  .stop-wrap { pointer-events:auto; }
+}
+@media (max-width:700px) and (orientation:portrait) {
+  .controller { grid-template-columns:minmax(0,1fr) auto !important; gap:8px; }
+  .dpad { width:clamp(140px,46vw,190px); height:clamp(140px,46vw,190px); }
+  .center-panel { grid-column:auto !important; flex-direction:column !important; gap:8px; }
+  .stop-wrap { width:clamp(58px,17vw,90px); margin:0; }
+  .stop { width:100%; aspect-ratio:1; }
+}
+
 </style>
 </head>
 <body>
@@ -331,7 +351,7 @@ main>section:nth-of-type(3) { justify-content:center; }
  <div class="controller">
   <div class="control-side"><div class="control-label">DIRECTION</div><div class="dpad">
    <div class="pad empty"></div><button class="pad" data-command="F" aria-label="Forward">▲</button><div class="pad empty"></div>
-   <button class="pad" data-command="L" aria-label="Left">◀</button><div class="pad" style="font-size:10px;color:#6e8aa5">CAR</div><button class="pad" data-command="R" aria-label="Right">▶</button>
+   <button class="pad" data-command="L" aria-label="Left">◀</button><button class="pad center-pad" id="centerBtn" aria-label="Centre steering" disabled>C</button><button class="pad" data-command="R" aria-label="Right">▶</button>
    <div class="pad empty"></div><button class="pad" data-command="B" aria-label="Backward">▼</button><div class="pad empty"></div>
   </div><div class="hint">Release any direction to coast</div></div>
   <div class="control-side"><div class="control-label">AUXILIARY</div><div class="actions">
@@ -356,7 +376,7 @@ main>section:nth-of-type(3) { justify-content:center; }
  const $=id=>document.getElementById(id);
  let device=null, characteristic=null, speed=180, activePointer=null, stopping=false, stopTimer=null;
  const enc=new TextEncoder();
- function status(connected){$('statusDot').classList.toggle('on',connected);$('statusText').textContent=connected?'CONNECTED':'NOT CONNECTED';$('connectBtn').textContent=connected?'CONNECTED':'CONNECT BLE';$('disconnectBtn').disabled=!connected;document.querySelectorAll('[data-command],#stopBtn,#speedSlider,#plusBtn,#minusBtn').forEach(el=>el.disabled=!connected);}
+ function status(connected){$('statusDot').classList.toggle('on',connected);$('statusText').textContent=connected?'CONNECTED':'NOT CONNECTED';$('connectBtn').textContent=connected?'CONNECTED':'CONNECT BLE';$('disconnectBtn').disabled=!connected;document.querySelectorAll('[data-command],#centerBtn,#stopBtn,#speedSlider,#plusBtn,#minusBtn').forEach(el=>el.disabled=!connected);}
  let writeQueue=Promise.resolve();
  async function send(command){
   if(!characteristic)return false;
@@ -410,6 +430,7 @@ main>section:nth-of-type(3) { justify-content:center; }
   el.addEventListener('lostpointercapture',e=>endMove(el,e));
   el.addEventListener('contextmenu',e=>e.preventDefault());
  });
+ $('centerBtn').addEventListener('click',()=>send('C'));
  $('stopBtn').addEventListener('click',async()=>{
   if(!characteristic||stopping)return;
   stopping=true;activePointer=null;document.querySelectorAll('.active').forEach(x=>x.classList.remove('active'));
